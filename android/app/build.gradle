@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'academy.centpips.tracker'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'academy.centpips.tracker'
+        minSdk 29
+        targetSdk 34
+        versionCode 9
+        versionName '8.1'
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv("CP_KEYSTORE_FILE")
+            if (ks) { storeFile file(ks); storePassword System.getenv("CP_KEYSTORE_PASSWORD"); keyAlias System.getenv("CP_KEY_ALIAS"); keyPassword System.getenv("CP_KEY_PASSWORD") }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig System.getenv("CP_KEYSTORE_FILE") ? signingConfigs.release : signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // Copy the web app into assets before every build so the two never drift apart.
+    tasks.register('syncWeb', Copy) {
+        from("${rootDir}/../app") ; into("${projectDir}/src/main/assets/www")
+    }
+    preBuild.dependsOn 'syncWeb'
+}
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.webkit:webkit:1.9.0'
+    implementation 'androidx.biometric:biometric:1.1.0'
+}
